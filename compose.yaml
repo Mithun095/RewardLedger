@@ -7,7 +7,7 @@ services:
       MYSQL_PASSWORD: rewardledger
       MYSQL_ROOT_PASSWORD: root
     ports:
-      - "3307:3306"   # 3307 on your machine, so it never clashes with a locally installed MySQL
+      - "127.0.0.1:3307:3306"   # only this computer can connect; 3307 avoids a clash with an installed MySQL
     volumes:
       - mysql-data:/var/lib/mysql
 
