@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.TreeMap;
 
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -29,6 +30,18 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     ProblemDetail handleConstraint(DataIntegrityViolationException ex) {
         logger.warn("Database constraint rejected a request", ex);
         return problem(ErrorCode.DUPLICATE_REFERENCE, "The request conflicts with existing data");
+    }
+
+    /**
+     * The row stayed locked too long, or MySQL broke a deadlock. Everything was rolled back, so the client can
+     * safely send the same request again.
+     */
+    @ExceptionHandler(PessimisticLockingFailureException.class)
+    ResponseEntity<ProblemDetail> handleBusyRow(PessimisticLockingFailureException ex) {
+        logger.warn("Could not get a row lock: " + ex.getMessage());
+        return ResponseEntity.status(ErrorCode.TRY_AGAIN.status())
+                .header(HttpHeaders.RETRY_AFTER, "1")
+                .body(problem(ErrorCode.TRY_AGAIN, "Busy right now, please try again"));
     }
 
     @Override
