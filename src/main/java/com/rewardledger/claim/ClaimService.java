@@ -16,7 +16,8 @@ import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Locks are always taken in the same order: claim, then voucher, then wallet.
+ * Existing rows are always locked in the same order: claim, then voucher, then wallet.
+ * (A new claim starts at the voucher, because its own row does not exist yet.)
  * A fixed order means two transactions can never each hold a lock the other one needs (a deadlock).
  */
 @Service
@@ -39,7 +40,8 @@ public class ClaimService {
 
     /**
      * Swaps points for a voucher. Stock, points, claim and ledger line all commit together or not at all.
-     * READ_COMMITTED makes the checks below see claims that were committed while we waited for the lock.
+     * We lock before reading anything else, so the checks see the newest claims. READ_COMMITTED keeps that true
+     * even if someone later adds a query before the lock.
      */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public ClaimResponse claim(Long customerId, Long voucherId, String idempotencyKey) {
