@@ -3,7 +3,7 @@
 A customer loyalty platform backend. Customers earn points when they shop and swap them for limited-stock vouchers.
 I built it to learn Java and Spring Boot, focusing on one real problem: **two people must never get the same last voucher.**
 
-**Stack:** Java 21, Spring Boot 4, Spring Data JPA, Spring Security, MySQL 8.4, Flyway, JUnit 5, Testcontainers
+**Stack:** Java 21, Spring Boot 4, Spring Data JPA, Spring Security, MySQL 8.4, Flyway, JUnit, Testcontainers
 
 ## Features
 
