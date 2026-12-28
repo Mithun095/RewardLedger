@@ -42,6 +42,18 @@ class WalletServiceTest extends IntegrationTest {
     }
 
     @Test
+    void orderIdsThatDifferOnlyInCaseAreDifferentOrders() {
+        CustomerResponse customer = newCustomer();
+        String orderId = "order-" + UUID.randomUUID();
+
+        walletService.earnFromPurchase(new PurchaseRequest(customer.email(), orderId, new BigDecimal("100")));
+        walletService.earnFromPurchase(
+                new PurchaseRequest(customer.email(), orderId.toUpperCase(), new BigDecimal("100")));
+
+        assertThat(balance(customer)).isEqualTo(20);
+    }
+
+    @Test
     void silverCustomersEarnFaster() {
         CustomerResponse customer = newCustomerWithPoints(1000);
 
