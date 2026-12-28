@@ -12,6 +12,7 @@ I built it to learn Java and Spring Boot, focusing on one real problem: **two pe
 - An append-only ledger: every change to a balance has a matching line, and an audit endpoint compares the two
 - Limited-stock vouchers with an expiry date and a per-customer limit
 - Claim, cancel (points and stock are returned) and redeem at the till
+- If a voucher row stays locked for more than 5 seconds, the API answers `503` with `Retry-After` instead of hanging
 - Safe retries: repeating an order id or an `Idempotency-Key` never charges or rewards twice
 
 ## How overselling is prevented
